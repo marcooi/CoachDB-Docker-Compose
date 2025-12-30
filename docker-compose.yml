@@ -1,0 +1,36 @@
+services:
+  couchdb:
+    image: couchdb:3.5.1
+    container_name: couchdb
+    restart: unless-stopped
+    environment:
+      - COUCHDB_USER=${COUCHDB_USER}
+      - COUCHDB_PASSWORD=${COUCHDB_PASSWORD}
+      - COUCHDB_SECRET=${COUCHDB_SECRET}
+      - NODENAME=${COUCHDB_NODENAME:-couchdb}
+    ports:
+      - "${COUCHDB_PORT:-5984}:5984"
+    volumes:
+      - ./data:/opt/couchdb/data
+      - ./config:/opt/couchdb/etc/local.d
+      - ./logs:/opt/couchdb/var/log
+    networks:
+      - proxy_network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5984/_up" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 2g
+    mem_reservation: 512m
+    cpus: 1.0
+
+networks:
+  proxy_network:
+    external: true
